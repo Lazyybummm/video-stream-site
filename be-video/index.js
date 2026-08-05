@@ -17,7 +17,7 @@ app.use(cors({
     origin: ['http://localhost:5173',
         'https://moonwatch-one.vercel.app'
     ],
-    credentials: true,               // Explicitly allow cookies
+    credentials: true,               
 }));
 app.use(express.json());
 
