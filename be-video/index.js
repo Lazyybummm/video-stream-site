@@ -15,7 +15,7 @@ const app=express()
 app.use(cookieParser());
 app.use(cors({
     origin: ['http://localhost:5173',
-        'https://omega-v4gh.vercel.app'
+        'https://moonwatch-one.vercel.app'
     ],
     credentials: true,               // Explicitly allow cookies
 }));
