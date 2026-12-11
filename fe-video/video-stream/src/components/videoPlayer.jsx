@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext, useRef } from "react";
+import { useEffect, useState, useContext } from "react";
 import api from "../api/axiosInstance";
 import { AuthContext } from "../context/AuthContext";
 
@@ -75,7 +75,7 @@ const Videoplayer = ({ tmdbid, setid, selectedMedia, setactive }) => {
                       setSeasonCount(progRes.data.current_season);
                       setEpisodeCount(progRes.data.current_episode);
                   }
-              } catch (e) {
+              } catch {
                   console.log("Starting at S1E1");
               }
           }
@@ -153,32 +153,32 @@ const Videoplayer = ({ tmdbid, setid, selectedMedia, setactive }) => {
       : currentProvider.getTv(tmdbid, seasonCount, episodeCount);
 
   return (
-    <div style={{ background: '#050505', minHeight: '100vh', padding: '100px 5% 50px', color: '#fff' }}>
+    <div style={{ background: 'var(--bg-color)', minHeight: '100vh', padding: '100px 5% 50px', color: 'var(--text-color)' }}>
       
       {/* TOAST NOTIFICATION */}
       {toast && (
-        <div style={{ position: 'fixed', top: '20px', left: '50%', transform: 'translateX(-50%)', background: 'rgba(229, 9, 20, 0.9)', backdropFilter: 'blur(10px)', color: 'white', padding: '12px 24px', borderRadius: '50px', fontWeight: '600', fontSize: '14px', zIndex: 9999, boxShadow: '0 10px 30px rgba(229,9,20,0.3)', transition: 'all 0.3s ease' }}>
+        <div style={{ position: 'fixed', top: '20px', left: '50%', transform: 'translateX(-50%)', background: 'var(--accent-red)', backdropFilter: 'blur(10px)', color: 'var(--text-on-accent)', padding: '12px 24px', borderRadius: '50px', fontWeight: '600', fontSize: '14px', zIndex: 9999, boxShadow: '0 10px 30px rgba(17,24,33,.35)', transition: 'all 0.3s ease' }}>
           {toast}
         </div>
       )}
 
       {/* VPN TOOLKIT MODAL */}
       {showVpnToolkit && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(5px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10000 }}>
-          <div style={{ background: '#111', padding: '40px', borderRadius: '16px', maxWidth: '450px', border: '1px solid #222', textAlign: 'center', boxShadow: '0 20px 50px rgba(0,0,0,0.9)' }}>
-            <h2 style={{ color: '#E50914', marginBottom: '15px', fontWeight: '800' }}>Network Block Detected</h2>
-            <p style={{ color: '#888', fontSize: '14px', marginBottom: '30px', lineHeight: '1.6' }}>
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(17,24,33,.58)', backdropFilter: 'blur(5px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10000 }}>
+          <div style={{ background: 'var(--surface-color)', color: 'var(--text-color)', padding: '40px', borderRadius: '16px', maxWidth: '450px', border: '1px solid var(--border-color)', textAlign: 'center', boxShadow: '0 20px 50px rgba(17,24,33,.34)' }}>
+            <h2 style={{ color: 'var(--text-color)', marginBottom: '15px', fontWeight: '800' }}>Network Block Detected</h2>
+            <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginBottom: '30px', lineHeight: '1.6' }}>
                 Your Internet Service Provider is blocking our media endpoints. To bypass this restriction, install a free VPN extension.
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '30px' }}>
-                <a href="https://chrome.google.com/webstore/detail/setupvpn-lifetime-free-vp/oofgbpoabipfcfjapgneajmecaagcnwv" target="_blank" rel="noreferrer" style={{ background: '#1a1a1a', color: '#fff', padding: '14px', borderRadius: '8px', textDecoration: 'none', fontWeight: '600', border: '1px solid #333', fontSize: '14px' }}>
+                <a href="https://chrome.google.com/webstore/detail/setupvpn-lifetime-free-vp/oofgbpoabipfcfjapgneajmecaagcnwv" target="_blank" rel="noreferrer" style={{ background: 'var(--bg-color)', color: 'var(--text-color)', padding: '14px', borderRadius: '8px', textDecoration: 'none', fontWeight: '600', border: '1px solid var(--border-color)', fontSize: '14px' }}>
                     Install SetupVPN (Chrome)
                 </a>
-                <a href="https://1.1.1.1/" target="_blank" rel="noreferrer" style={{ background: '#1a1a1a', color: '#fff', padding: '14px', borderRadius: '8px', textDecoration: 'none', fontWeight: '600', border: '1px solid #333', fontSize: '14px' }}>
+                <a href="https://1.1.1.1/" target="_blank" rel="noreferrer" style={{ background: 'var(--bg-color)', color: 'var(--text-color)', padding: '14px', borderRadius: '8px', textDecoration: 'none', fontWeight: '600', border: '1px solid var(--border-color)', fontSize: '14px' }}>
                     Use Cloudflare WARP
                 </a>
             </div>
-            <button onClick={() => setShowVpnToolkit(false)} style={{ background: '#fff', color: '#000', border: 'none', padding: '12px 30px', borderRadius: '50px', fontWeight: '700', cursor: 'pointer', fontSize: '14px' }}>
+            <button onClick={() => setShowVpnToolkit(false)} style={{ background: 'var(--accent-red)', color: 'var(--text-on-accent)', border: 'none', padding: '12px 30px', borderRadius: '50px', fontWeight: '700', cursor: 'pointer', fontSize: '14px' }}>
                 Close Toolkit
             </button>
           </div>
@@ -187,16 +187,16 @@ const Videoplayer = ({ tmdbid, setid, selectedMedia, setactive }) => {
       
       {/* HEADER CONTROLS */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
-        <button onClick={() => setactive('landing')} style={{ background: 'none', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '700', opacity: 0.5, letterSpacing: '1px', transition: 'opacity 0.2s' }} onMouseOver={e => e.currentTarget.style.opacity = 1} onMouseOut={e => e.currentTarget.style.opacity = 0.5}>
+        <button onClick={() => setactive('landing')} style={{ background: 'none', color: 'var(--text-color)', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '700', opacity: 0.7, letterSpacing: '1px', transition: 'opacity 0.2s' }} onMouseOver={e => e.currentTarget.style.opacity = 1} onMouseOut={e => e.currentTarget.style.opacity = 0.7}>
             ← BROWSE
         </button>
-        <button onClick={() => addToWatchlist({ id: tmdbid })} style={{ background: 'rgba(255,255,255,0.1)', color: 'white', border: '1px solid rgba(255,255,255,0.2)', padding: '10px 20px', borderRadius: '50px', fontWeight: '600', cursor: 'pointer', fontSize: '12px', transition: 'all 0.2s ease' }} onMouseOver={e => e.currentTarget.style.background = '#E50914'} onMouseOut={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}>
+        <button onClick={() => addToWatchlist({ id: tmdbid })} style={{ background: 'var(--surface-color)', color: 'var(--text-color)', border: '1px solid var(--border-color)', padding: '10px 20px', borderRadius: '50px', fontWeight: '600', cursor: 'pointer', fontSize: '12px', transition: 'all 0.2s ease' }} onMouseOver={e => { e.currentTarget.style.background = 'var(--accent-red)'; e.currentTarget.style.color = 'var(--text-on-accent)'; }} onMouseOut={e => { e.currentTarget.style.background = 'var(--surface-color)'; e.currentTarget.style.color = 'var(--text-color)'; }}>
             + ADD TO WATCHLIST
         </button>
       </div>
 
       {/* VIDEO PLAYER */}
-      <div style={{ borderRadius: '16px', overflow: 'hidden', background: '#0a0a0a', border: '1px solid #1a1a1a', boxShadow: '0 30px 60px rgba(0,0,0,0.8)' }}>
+      <div style={{ borderRadius: '16px', overflow: 'hidden', background: 'var(--surface-deep)', border: '1px solid var(--border-color)', boxShadow: '0 20px 45px rgba(17,24,33,.34)' }}>
         {!isInitializing && (
             <iframe 
               src={iframeSrc}
@@ -212,11 +212,11 @@ const Videoplayer = ({ tmdbid, setid, selectedMedia, setactive }) => {
 
       {/* DECLUTTERED SERVER SWITCHER (FROSTED PILL UI) */}
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '25px', marginBottom: '60px' }}>
-        <p style={{ color: '#666', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '2px', fontWeight: '700', marginBottom: '12px' }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '2px', fontWeight: '700', marginBottom: '12px' }}>
           If current server doesn't work, select another below
         </p>
         
-        <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '50px', padding: '6px', display: 'flex', gap: '4px', overflowX: 'auto', maxWidth: '100%' }}>
+        <div style={{ background: 'var(--surface-color)', border: '1px solid var(--border-color)', borderRadius: '50px', padding: '6px', display: 'flex', gap: '4px', overflowX: 'auto', maxWidth: '100%' }}>
           {VIDEO_SERVERS.map((server, index) => (
             <button 
               key={server.id}
@@ -225,8 +225,8 @@ const Videoplayer = ({ tmdbid, setid, selectedMedia, setactive }) => {
                 setAutoSwitchCount(0); // Reset auto-switch if user manually clicks
               }}
               style={{
-                background: activeServer === index ? '#E50914' : 'transparent',
-                color: activeServer === index ? '#fff' : '#888',
+                background: activeServer === index ? 'var(--accent-red)' : 'transparent',
+                color: activeServer === index ? 'var(--text-on-accent)' : 'var(--text-muted)',
                 border: 'none',
                 padding: '10px 20px',
                 borderRadius: '50px', 
@@ -244,9 +244,9 @@ const Videoplayer = ({ tmdbid, setid, selectedMedia, setactive }) => {
         
         <button 
             onClick={() => setShowVpnToolkit(true)} 
-            style={{ marginTop: '20px', background: 'none', border: 'none', color: '#444', cursor: 'pointer', fontSize: '12px', fontWeight: '600', textDecoration: 'underline', transition: 'color 0.2s' }}
-            onMouseOver={e => e.currentTarget.style.color = '#888'}
-            onMouseOut={e => e.currentTarget.style.color = '#444'}
+            style={{ marginTop: '20px', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '12px', fontWeight: '600', textDecoration: 'underline', transition: 'color 0.2s' }}
+            onMouseOver={e => e.currentTarget.style.color = 'var(--accent-red)'}
+            onMouseOut={e => e.currentTarget.style.color = 'var(--text-muted)'}
         >
             ISP blocking all servers? Click here.
         </button>
@@ -261,7 +261,7 @@ const Videoplayer = ({ tmdbid, setid, selectedMedia, setactive }) => {
                     <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '10px', scrollbarWidth: 'none' }}>
                         {showData.seasons.filter(s => s.season_number > 0).map(s => (
                         <button key={s.id} onClick={() => { setSeasonCount(s.season_number); setEpisodeCount(1); }}
-                            style={{ padding: '10px 24px', background: seasonCount === s.season_number ? '#fff' : '#111', color: seasonCount === s.season_number ? '#000' : '#888', border: '1px solid', borderColor: seasonCount === s.season_number ? '#fff' : '#222', borderRadius: '50px', fontSize: '13px', fontWeight: '700', cursor: 'pointer', transition: 'all 0.2s', whiteSpace: 'nowrap' }}>
+                            style={{ padding: '10px 24px', background: 'var(--surface-color)', color: 'var(--text-color)', border: '1px solid', borderColor: 'var(--border-color)', borderRadius: '50px', fontSize: '13px', fontWeight: '700', cursor: 'pointer', transition: 'all 0.2s', whiteSpace: 'nowrap' }}>
                             Season {s.season_number}
                         </button>
                         ))}
@@ -271,7 +271,7 @@ const Videoplayer = ({ tmdbid, setid, selectedMedia, setactive }) => {
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(50px, 1fr))', gap: '8px' }}>
                         {[...Array(totalEpisodes)].map((_, i) => (
                         <button key={i} onClick={() => setEpisodeCount(i + 1)}
-                            style={{ height: '50px', background: episodeCount === (i + 1) ? '#E50914' : 'transparent', color: episodeCount === (i + 1) ? '#fff' : '#666', border: '1px solid', borderColor: episodeCount === (i + 1) ? '#E50914' : '#222', borderRadius: '8px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s' }}>
+                            style={{ height: '50px', background: episodeCount === (i + 1) ? 'var(--accent-red)' : 'var(--surface-color)', color: episodeCount === (i + 1) ? 'var(--text-on-accent)' : 'var(--text-color)', border: '1px solid', borderColor: episodeCount === (i + 1) ? 'var(--accent-red)' : 'var(--border-color)', borderRadius: '8px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s' }}>
                             {i + 1}
                         </button>
                         ))}
@@ -285,14 +285,14 @@ const Videoplayer = ({ tmdbid, setid, selectedMedia, setactive }) => {
                 <div key={m.id} className="media-card" onClick={() => setid(m.id)} style={{ cursor: 'pointer', transition: 'transform 0.3s ease' }}>
                     <div className="poster-container" style={{ aspectRatio: '16/9', borderRadius: '8px', overflow: 'hidden', position: 'relative' }}>
                         <img src={`https://image.tmdb.org/t/p/w500${m.backdrop_path || m.poster_path}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt={m.title || m.name} />
-                        <div className="poster-overlay" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)', opacity: 0, transition: 'opacity 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <button onClick={(e) => { e.stopPropagation(); addToWatchlist(m); }} style={{ background: '#E50914', border: 'none', color: '#fff', fontSize: '11px', padding: '8px 16px', borderRadius: '50px', cursor: 'pointer', fontWeight: '700' }}>
+                        <div className="poster-overlay" style={{ position: 'absolute', inset: 0, background: 'rgba(17,24,33,.62)', opacity: 0, transition: 'opacity 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <button onClick={(e) => { e.stopPropagation(); addToWatchlist(m); }} style={{ background: 'var(--accent-red)', border: 'none', color: 'var(--text-on-accent)', fontSize: '11px', padding: '8px 16px', borderRadius: '50px', cursor: 'pointer', fontWeight: '700' }}>
                                 + ADD
                             </button>
                         </div>
                     </div>
                     <div style={{ padding: '10px 0' }}>
-                        <p style={{ fontSize: '14px', fontWeight: '600', color: '#ccc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.title || m.name}</p>
+                        <p style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-color)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.title || m.name}</p>
                     </div>
                 </div>
                 ))}

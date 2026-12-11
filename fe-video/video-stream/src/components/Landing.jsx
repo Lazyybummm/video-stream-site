@@ -83,14 +83,14 @@ const Landing = ({ setactive, setid, selectedMedia, setSelectedMedia, setresults
   return (
     <div className="landing-root">
       {toast && (
-        <div style={{ position: 'fixed', top: '20px', left: '50%', transform: 'translateX(-50%)', background: '#46d369', color: 'black', padding: '10px 20px', borderRadius: '4px', fontWeight: 'bold', zIndex: 9999 }}>
+        <div style={{ position: 'fixed', top: '20px', left: '50%', transform: 'translateX(-50%)', background: 'var(--surface-deep)', color: 'var(--text-on-accent)', padding: '10px 20px', borderRadius: '4px', fontWeight: 'bold', zIndex: 9999 }}>
           {toast}
         </div>
       )}
 
       <nav className="nav-container">
         {/* 1. Logo */}
-        <div className="nav-logo" style={{ flex: 1, display: 'flex', justifyContent: 'flex-start', color: '#E50914', fontWeight: '900', fontSize: '24px' }}>
+        <div className="nav-logo" style={{ flex: 1, display: 'flex', justifyContent: 'flex-start', color: 'var(--text-color)', fontWeight: '900', fontSize: '24px' }}>
           MOONWATCH
         </div>
 
@@ -121,10 +121,10 @@ const Landing = ({ setactive, setid, selectedMedia, setSelectedMedia, setresults
               onClick={() => setactive('profile')}
               style={{ 
                   width: '40px', height: '40px', borderRadius: '50%', 
-                  background: '#E50914', color: 'white', 
+                  background: 'var(--accent-red)', color: 'var(--text-on-accent)', 
                   display: 'flex', alignItems: 'center', justifyContent: 'center', 
                   fontWeight: 'bold', fontSize: '18px', cursor: 'pointer',
-                  boxShadow: '0 4px 10px rgba(229, 9, 20, 0.4)',
+                  boxShadow: '0 4px 10px rgba(17, 24, 33, 0.3)',
                   flexShrink: 0 
               }}
               title="Go to Profile"
@@ -200,7 +200,7 @@ const MediaCard = ({ item, onClick, onAdd }) => (
           }} 
           style={{ 
             position: 'absolute', bottom: '20px', 
-            background: '#E50914', color: 'white', border: 'none', 
+            background: 'var(--accent-red)', color: 'var(--text-on-accent)', border: 'none', 
             padding: '8px 16px', borderRadius: '4px', fontWeight: 'bold', 
             cursor: 'pointer', fontSize: '12px' 
           }}

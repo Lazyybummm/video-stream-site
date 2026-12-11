@@ -31,16 +31,16 @@ const Login = ({ setactive }) => {
     };
 
     return (
-        <div style={{ padding: '100px', color: 'white' }}>
+        <div style={{ minHeight: '100vh', padding: '100px 8vw', color: 'var(--text-color)', background: 'var(--bg-color)' }}>
             <button 
                 onClick={() => setactive('landing')} 
-                style={{ background: 'none', border: 'none', color: '#aaa', cursor: 'pointer', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '5px' }}
+                style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '5px' }}
             >
                 ← Back to Browse
             </button>
 
             <h2>Login to MovieFlix</h2>
-            {error && <p style={{ color: '#ff4c4c', fontWeight: 'bold' }}>{error}</p>}
+            {error && <p style={{ color: 'var(--text-muted)', fontWeight: 'bold' }}>{error}</p>}
             
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', width: '300px', gap: '15px' }}>
                 <input 
@@ -49,7 +49,7 @@ const Login = ({ setactive }) => {
                     value={email} 
                     onChange={(e) => setEmail(e.target.value)} 
                     required 
-                    style={{ padding: '10px', borderRadius: '4px', border: '1px solid #333', background: '#111', color: 'white' }}
+                    style={{ padding: '10px', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--surface-color)', color: 'var(--text-color)' }}
                 />
                 <input 
                     type="password" 
@@ -57,18 +57,18 @@ const Login = ({ setactive }) => {
                     value={password} 
                     onChange={(e) => setPassword(e.target.value)} 
                     required 
-                    style={{ padding: '10px', borderRadius: '4px', border: '1px solid #333', background: '#111', color: 'white' }}
+                    style={{ padding: '10px', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--surface-color)', color: 'var(--text-color)' }}
                 />
-                <button type="submit" style={{ padding: '12px', background: '#E50914', color: 'white', border: 'none', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer' }}>
+                <button type="submit" style={{ padding: '12px', background: 'var(--accent-red)', color: 'var(--text-on-accent)', border: 'none', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer' }}>
                     Login
                 </button>
             </form>
 
-            <p style={{ marginTop: '20px', fontSize: '14px', color: '#aaa' }}>
+            <p style={{ marginTop: '20px', fontSize: '14px', color: 'var(--text-muted)' }}>
                 Don't have an account?{' '}
                 <button 
                     onClick={() => setactive('register')} 
-                    style={{ background: 'none', border: 'none', color: '#fff', textDecoration: 'underline', cursor: 'pointer', padding: 0 }}
+                    style={{ background: 'none', border: 'none', color: 'var(--text-muted)', textDecoration: 'underline', cursor: 'pointer', padding: 0 }}
                 >
                     Sign up here.
                 </button>
