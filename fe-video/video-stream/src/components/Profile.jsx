@@ -56,7 +56,12 @@ const Profile = ({ setactive, setid, setSelectedMedia, initialView = 'library', 
     } catch (error) { console.error('Failed to update status:', error); alert('Could not update status. Please try again.'); }
   };
 
-  const play = (item) => { setSelectedMedia(item.mediaType); setid(item.id); setactive('player'); };
+  const play = (item) => {
+    const mediaType = item.mediaType === 'anime' ? 'tv' : item.mediaType;
+    setSelectedMedia(mediaType);
+    setid(item.id);
+    setactive('player');
+  };
   const openTitle = (item, mediaType) => { setSelectedMedia(mediaType); setid(item.id); setactive('player'); };
   const viewMore = (genre) => setactive('for-you-genre', { category: { id: genre.id, name: genre.name, mediaType: recommendationType } });
   const currentItems = watchlist.filter((item) => item.watchStatus === tab);
