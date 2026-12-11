@@ -322,6 +322,21 @@ html, body {
   gap: 15px;
 }
 
+.profile-nav-button {
+  background: #151515;
+  border: 1px solid #444;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.profile-logout {
+  background: #E50914;
+  border-color: #E50914;
+}
+
 /* Watchlist Grid Layout */
 .watchlist-grid {
   display: grid;

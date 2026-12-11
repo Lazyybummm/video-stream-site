@@ -205,6 +205,47 @@ app.get("/recc",async (req,res)=>{
     res.send(response.data.results)
 })
 
+// Licensed watch availability is sourced from TMDB's JustWatch partnership.
+app.get("/providers", async (req, res) => {
+    try {
+        const { id, mediaType = "movie", region = "IN" } = req.query;
+        if (!id || !["movie", "tv"].includes(mediaType)) {
+            return res.status(400).json({ message: "A title id and valid media type are required" });
+        }
+        const response = await axios.get(`https://api.themoviedb.org/3/${mediaType}/${id}/watch/providers`, {
+            httpsAgent: tmdbAgent,
+            timeout: 10000,
+            headers: { Authorization: `Bearer ${process.env.TOKEN}` }
+        });
+        res.send(response.data.results?.[region] || { results: [] });
+    } catch (error) {
+        console.error("Watch providers error:", error.message);
+        res.status(502).json({ message: "Could not load streaming availability" });
+    }
+});
+
+app.get("/discover", async (req, res) => {
+    try {
+        const { mediaType = "movie", genreId } = req.query;
+        const requestedPage = Number.parseInt(req.query.page || "1", 10);
+        if (!["movie", "tv", "anime"].includes(mediaType) || !genreId || !Number.isInteger(requestedPage) || requestedPage < 1 || requestedPage > 500) {
+            return res.status(400).json({ message: "A valid media type and genre are required" });
+        }
+        const isAnime = mediaType === "anime";
+        const endpoint = isAnime ? "tv" : mediaType;
+        const params = { with_genres: isAnime ? `16,${genreId}` : genreId, sort_by: "popularity.desc", page: requestedPage };
+        if (isAnime) { params.with_origin_country = "JP"; params.with_original_language = "ja"; }
+        const response = await axios.get(`https://api.themoviedb.org/3/discover/${endpoint}`, {
+            httpsAgent: tmdbAgent, timeout: 10000,
+            headers: { Authorization: `Bearer ${process.env.TOKEN}` }, params
+        });
+        res.send({ results: response.data.results || [], page: response.data.page, total_pages: response.data.total_pages });
+    } catch (error) {
+        console.error("Personalized discovery error:", error.message);
+        res.status(502).json({ message: "Could not load recommendations" });
+    }
+});
+
 app.get("/watchlist",verifyToken ,async (req,res)=>{
   try{
     const userId=req.userId
@@ -297,7 +338,7 @@ app.put("/api/profile", verifyToken, async (req, res) => {
 app.put("/watchlist", verifyToken, async (req, res) => {
     try {
         const userId = req.userId;
-        const { mediaId, status } = req.body;
+        const { mediaId, mediaType, status } = req.body;
 
         if (!mediaId || !status) {
             return res.status(400).json({ message: "Media ID and Status are required" });
@@ -306,11 +347,11 @@ app.put("/watchlist", verifyToken, async (req, res) => {
         const updateQuery = `
             UPDATE user_media_list 
             SET status = $1 
-            WHERE user_id = $2 AND media_id = $3 
+            WHERE user_id = $2 AND media_id = $3 AND ($4 IS NULL OR media_type = $4)
             RETURNING *
         `;
         
-        const response = await pool.query(updateQuery, [status, userId, mediaId]);
+        const response = await pool.query(updateQuery, [status, userId, mediaId, mediaType ? mediaType.toUpperCase() : null]);
 
         if (response.rows.length === 0) {
             return res.status(404).json({ message: "Media not found in your watchlist" });
@@ -387,4 +428,4 @@ app.get("/me", verifyToken, async (req, res) => {
         res.status(500).json({ message: "Internal server error" });
     }
 });
-app.listen(3000);
+app.listen(3000, "localhost");

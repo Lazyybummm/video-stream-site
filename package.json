@@ -1,4 +1,9 @@
 {
+  "scripts": {
+    "dev": "concurrently -k -n backend,frontend \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd be-video && node index.js",
+    "dev:frontend": "npm --prefix fe-video/video-stream run dev -- --host localhost"
+  },
   "dependencies": {
     "axios": "^1.13.2",
     "bcrypt": "^6.0.0",
@@ -9,5 +14,8 @@
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.20.0",
     "redis": "^5.10.0"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }

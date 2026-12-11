@@ -104,6 +104,8 @@ const Landing = ({ setactive, setid, selectedMedia, setSelectedMedia, setresults
 
           {/* DYNAMIC AUTH BUTTON */}
           {user ? (
+            <>
+            <button className="login-btn" onClick={() => setactive('for-you')} style={{ marginRight: 10 }}>For You</button>
             <div 
               onClick={() => setactive('profile')}
               style={{ 
@@ -118,6 +120,7 @@ const Landing = ({ setactive, setid, selectedMedia, setSelectedMedia, setresults
             >
               {user?.username?.charAt(0)?.toUpperCase() || 'U'}
             </div>
+            </>
           ) : (
             <button className="login-btn" onClick={() => setactive('login')}>
               Sign In
