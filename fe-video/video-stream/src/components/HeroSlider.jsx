@@ -1,5 +1,5 @@
 // FILE: src/components/HeroSlider.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import api from '../api/axiosInstance';
 import '../index.css';
 
@@ -8,8 +8,8 @@ const HeroSlider = ({ movies, setid, setactive, selectedMedia }) => {
   const [isMobile, setIsMobile] = useState(false);
   const [trailerKeys, setTrailerKeys] = useState({});
 
-  const topFive = movies.slice(0, 5);
-  const movieIdsString = topFive.map(m => m.id).join(',');
+  const topFive = useMemo(() => movies.slice(0, 5), [movies]);
+  const movieIdsString = useMemo(() => topFive.map(m => m.id).join(','), [topFive]);
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
@@ -46,7 +46,7 @@ const HeroSlider = ({ movies, setid, setactive, selectedMedia }) => {
     };
 
     fetchTrailers();
-  }, [movieIdsString, selectedMedia]); 
+  }, [movieIdsString, selectedMedia, topFive]);
 
   // THE FIX 1: Changed from 8000 (8s) to 18000 (18s)
   useEffect(() => {
@@ -60,17 +60,17 @@ const HeroSlider = ({ movies, setid, setactive, selectedMedia }) => {
   if (topFive.length === 0) return null;
 
   return (
-    <div className="hero-slider-container">
+    <section className="hero-slider-container" aria-label="Featured titles">
       {topFive.map((movie, index) => {
         const isActive = index === currentIndex;
         const youtubeKey = trailerKeys[movie.id];
 
         return (
-          <div key={movie.id} className={`hero-slide ${isActive ? 'active' : ''}`}>
+          <article key={movie.id} className={`hero-slide ${isActive ? 'active' : ''}`} aria-hidden={!isActive}>
             
             <img 
               src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`} 
-              alt={movie.title}
+              alt=""
               className="hero-backdrop"
             />
             
@@ -90,26 +90,42 @@ const HeroSlider = ({ movies, setid, setactive, selectedMedia }) => {
             <div className="hero-overlay"></div>
 
             <div className="hero-content">
+              <div className="hero-kicker"><span className="hero-kicker-dot" /> FEATURED {selectedMedia === 'tv' ? 'SERIES' : 'MOVIE'}</div>
               <h1 className="hero-title">{movie.title || movie.name}</h1>
+              <div className="hero-meta">
+                <span>{(movie.release_date || movie.first_air_date || '').slice(0, 4)}</span>
+                {movie.vote_average > 0 && <span className="hero-rating">★ {movie.vote_average.toFixed(1)}</span>}
+                <span>{selectedMedia === 'tv' ? 'Series' : 'Movie'}</span>
+              </div>
               <p className="hero-overview">
-                {movie.overview?.length > 150 ? movie.overview.substring(0, 150) + "..." : movie.overview}
+                {movie.overview?.length > 220 ? `${movie.overview.substring(0, 220)}…` : movie.overview}
               </p>
-              {/* THE FIX 3: Completely removed the "Play Now" button block from here */}
+              <button
+                className="hero-play-btn"
+                onClick={() => { setid(movie.id); setactive('player'); }}
+                aria-label={`Open ${movie.title || movie.name} in the player`}
+                tabIndex={isActive ? 0 : -1}
+              >
+                <span aria-hidden="true">▶</span> Watch now
+              </button>
             </div>
-          </div>
+          </article>
         );
       })}
 
       <div className="hero-indicators">
         {topFive.map((_, index) => (
-          <div 
+          <button
             key={index} 
+            type="button"
             className={`indicator-dot ${index === currentIndex ? 'active' : ''}`}
             onClick={() => setCurrentIndex(index)}
-          ></div>
+            aria-label={`Show featured title ${index + 1}`}
+            aria-current={index === currentIndex ? 'true' : undefined}
+          />
         ))}
       </div>
-    </div>
+    </section>
   );
 };
 
