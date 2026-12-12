@@ -415,4 +415,42 @@ app.get("/me", verifyToken, async (req, res) => {
         res.status(500).json({ message: "Internal server error" });
     }
 });
-app.listen(3000, "localhost");
+const port = Number(process.env.PORT || 3000);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`Invalid PORT value: ${process.env.PORT}`);
+}
+
+const server = app.listen(port, "0.0.0.0", () => {
+    console.log(`Backend listening on 0.0.0.0:${port}`);
+});
+
+let isShuttingDown = false;
+const shutdown = (signal) => {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
+    console.log(`${signal} received; shutting down backend`);
+
+    const shutdownTimeout = setTimeout(() => {
+        console.error("Graceful shutdown timed out; forcing process exit");
+        process.exit(1);
+    }, 10_000);
+    shutdownTimeout.unref();
+
+    server.close(async (error) => {
+        clearTimeout(shutdownTimeout);
+        if (error) {
+            console.error("Error while closing the HTTP server:", error);
+            process.exitCode = 1;
+        }
+
+        try {
+            await pool.end();
+        } catch (poolError) {
+            console.error("Error while closing the database pool:", poolError);
+            process.exitCode = 1;
+        }
+    });
+};
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
