@@ -5,6 +5,65 @@
   box-sizing: border-box;
 }
 
+/* Shared moving-border treatment, kept in CSS so every button can use it. */
+@property --button-border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes button-border-travel {
+  to { --button-border-angle: 360deg; }
+}
+
+button {
+  position: relative;
+  isolation: isolate;
+  font-family: "Avenir Next", "Helvetica Neue", "Segoe UI", sans-serif;
+  font-weight: 500 !important;
+  letter-spacing: .015em;
+}
+
+button::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--button-border-angle),
+    #222C37 0deg,
+    #AEB4BC 90deg,
+    #D6D9DE 180deg,
+    #AEB4BC 270deg,
+    #222C37 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+button:hover:not(:disabled)::before,
+button:focus-visible::before {
+  opacity: 1;
+  animation: button-border-travel 2.4s linear infinite;
+}
+
+button:disabled::before {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button::before {
+    transition: none;
+    animation: none !important;
+  }
+}
+
 :root {
   --bg-color: #111821;
   --surface-color: #222C37;
@@ -128,7 +187,7 @@ html, body {
   background-color: var(--accent-red);
   color: var(--text-on-accent);
   border: none;
-  padding: 10px 24px;
+  padding: 9px 18px;
   border-radius: 20px;
   font-weight: 600;
   font-size: 14px;
@@ -340,7 +399,7 @@ html, body {
   background: var(--surface-color);
   border: 1px solid var(--border-color);
   color: var(--text-color);
-  padding: 10px 16px;
+  padding: 8px 13px;
   border-radius: 5px;
   cursor: pointer;
   font-weight: 700;

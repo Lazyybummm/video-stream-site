@@ -25,6 +25,7 @@ const tmdbAgent = new https.Agent({ keepAlive: true });
 
 let id_store=[]
 let landing_store=[];
+const reviewShortCache = new Map();
 //middleware to authenticate the user using jwt token
 const verifyToken=(req,res,next)=>{
   const token =req.cookies.token
@@ -230,6 +231,104 @@ app.get("/discover", async (req, res) => {
     } catch (error) {
         console.error("Personalized discovery error:", error.message);
         res.status(502).json({ message: "Could not load recommendations" });
+    }
+});
+
+app.get("/video-review", async (req, res) => {
+    const title = String(req.query.title || "").trim().slice(0, 160);
+    const year = String(req.query.year || "").match(/^\d{4}$/)?.[0] || "";
+    const mediaType = ["movie", "tv", "anime"].includes(req.query.mediaType) ? req.query.mediaType : "movie";
+    const apiKey = process.env.YOUTUBE_API_KEY;
+
+    if (!title) return res.status(400).json({ message: "A title is required" });
+    if (!apiKey) return res.status(503).json({ message: "YouTube review previews are not configured" });
+
+    const cacheKey = `${mediaType}:${title.toLowerCase()}:${year}`;
+    const cached = reviewShortCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+        return cached.value
+            ? res.json(cached.value)
+            : res.status(404).json({ message: "No embeddable review Short found" });
+    }
+    if (cached) reviewShortCache.delete(cacheKey);
+
+    try {
+        const query = [title, year, mediaType === "movie" ? "movie" : "series", "review"]
+            .filter(Boolean)
+            .join(" ");
+        const searchReviews = async (searchQuery) => {
+            const { data } = await axios.get("https://youtube.googleapis.com/youtube/v3/search", {
+                timeout: 8000,
+                params: {
+                    key: apiKey,
+                    part: "snippet",
+                    q: searchQuery,
+                    type: "video",
+                    order: "viewCount",
+                    videoDuration: "short",
+                    videoEmbeddable: "true",
+                    maxResults: 50,
+                    safeSearch: "moderate"
+                }
+            });
+            return data.items || [];
+        };
+
+        const normalize = (value) => String(value || "")
+            .toLowerCase()
+            .normalize("NFKD")
+            .replace(/[’']/g, "")
+            .replace(/[^a-z0-9]+/g, " ")
+            .trim();
+        const stopWords = new Set(["the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "with", "from", "by", "movie", "film", "series"]);
+        const titleTokens = normalize(title).split(" ").filter((word) => word && !stopWords.has(word));
+        const feedbackPattern = /\b(review|reviewed|reaction|reacting|thoughts|analysis|explained|ending|rating|verdict|worth watching|should you watch|first impressions)\b/i;
+        const matchesTitleAndFeedback = (result) => {
+            const text = normalize(`${result.snippet?.title || ""} ${result.snippet?.description || ""}`);
+            if (!feedbackPattern.test(text)) return false;
+            const fullTitle = normalize(title);
+            if (fullTitle && text.includes(fullTitle)) return true;
+            const textTokens = new Set(text.split(" "));
+            const matches = titleTokens.filter((token) => textTokens.has(token)).length;
+            const requiredMatches = Math.max(1, Math.ceil(titleTokens.length * 0.7));
+            return matches >= requiredMatches;
+        };
+
+        let candidates = (await searchReviews(`${query} #shorts`)).filter(matchesTitleAndFeedback);
+        if (candidates.length === 0) {
+            candidates = (await searchReviews(`${title} ${year} #shorts`)).filter(matchesTitleAndFeedback);
+        }
+
+        let review = null;
+        if (candidates.length > 0) {
+            const ids = candidates.map((candidate) => candidate.id.videoId).join(",");
+            const { data: videoDetails } = await axios.get("https://youtube.googleapis.com/youtube/v3/videos", {
+                timeout: 8000,
+                params: { key: apiKey, part: "statistics,status", id: ids }
+            });
+            const statisticsById = new Map((videoDetails.items || [])
+                .filter((video) => video.status?.embeddable)
+                .map((video) => [video.id, Number(video.statistics?.viewCount) || 0]));
+            const best = candidates
+                .filter((candidate) => statisticsById.has(candidate.id.videoId))
+                .sort((a, b) => statisticsById.get(b.id.videoId) - statisticsById.get(a.id.videoId))[0];
+
+            if (best) {
+                review = {
+                    videoId: best.id.videoId,
+                    title: best.snippet?.title || `${title} review`,
+                    channelTitle: best.snippet?.channelTitle || "YouTube creator",
+                    viewCount: statisticsById.get(best.id.videoId)
+                };
+            }
+        }
+
+        if (review) reviewShortCache.set(cacheKey, { value: review, expiresAt: Date.now() + 24 * 60 * 60 * 1000 });
+        if (reviewShortCache.size > 250) reviewShortCache.delete(reviewShortCache.keys().next().value);
+        return review ? res.json(review) : res.status(404).json({ message: "No embeddable review Short found" });
+    } catch (error) {
+        console.error("YouTube review lookup failed:", error.response?.data?.error?.message || error.message);
+        return res.status(502).json({ message: "Could not load a review Short" });
     }
 });
 

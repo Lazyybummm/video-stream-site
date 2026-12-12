@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useContext } from 'react';
 import api from '../api/axiosInstance';
 import { AuthContext } from '../context/AuthContext';
+import ForYouPreviewCard from './ForYouPreviewCard';
 
 const STATUS_TABS = [
   ['ONGOING', 'Continue watching'],
@@ -159,7 +160,7 @@ const InfiniteGenreShelf = ({ genre, mediaType, excludedIds, onSelect, preview =
     <section className="shelf" style={{ marginBottom: 42 }}>
       <h3 className="shelf-title">Because you like {genre.name}</h3>
       <div className="watchlist-grid" style={{ marginBottom: 18 }}>
-        {visibleItems.map((item) => <MediaCard key={item.id} item={item} onClick={() => onSelect(item)} />)}
+        {visibleItems.map((item) => <ForYouPreviewCard key={item.id} item={item} mediaType={mediaType} onClick={() => onSelect(item)} />)}
       </div>
       <div ref={sentinelRef} style={{ minHeight: 1 }} />
       {loading && <p style={{ color: 'var(--text-muted)', textAlign: 'center' }}>Loading more {genre.name}…</p>}
@@ -170,7 +171,6 @@ const InfiniteGenreShelf = ({ genre, mediaType, excludedIds, onSelect, preview =
   );
 };
 
-const MediaCard = ({ item, onClick }) => <div className="media-card" onClick={onClick} style={{ cursor: 'pointer' }}><div className="poster-container"><img src={item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : 'https://via.placeholder.com/500x750?text=No+Poster'} alt={item.title || item.name} /><div className="poster-overlay"><span style={{ color: 'white' }}>▶ Play</span></div></div><div className="meta"><p className="title">{item.title || item.name}</p></div></div>;
 const pageStyle = { minHeight: '100vh', background: 'var(--bg-color)', color: 'var(--text-color)', padding: '60px 5% 80px' };
 const headingStyle = { fontSize: 26, borderBottom: '1px solid var(--border-color)', paddingBottom: 14, margin: '24px 0' };
 const tabsStyle = { display: 'flex', gap: 10, overflowX: 'auto', margin: '20px 0 30px' };

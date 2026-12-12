@@ -153,7 +153,7 @@ const Videoplayer = ({ tmdbid, setid, selectedMedia, onBack }) => {
         <button onClick={onBack} style={{ background: 'none', color: 'var(--text-muted)', border: 'none', cursor: 'pointer', fontSize: '14px', fontWeight: '700' }}>
             ← BACK TO BROWSE
         </button>
-        <button onClick={() => addToWatchlist({ id: tmdbid })} style={{ background: 'var(--surface-color)', color: 'var(--text-color)', border: '1px solid var(--border-color)', padding: '10px 20px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
+        <button onClick={() => addToWatchlist({ id: tmdbid })} style={{ background: 'var(--surface-color)', color: 'var(--text-color)', border: '1px solid var(--border-color)', padding: '8px 15px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
             + ADD CURRENT TO WATCHLIST
         </button>
       </div>
@@ -166,7 +166,7 @@ const Videoplayer = ({ tmdbid, setid, selectedMedia, onBack }) => {
               key={server.id}
               onClick={() => setActiveServer(server)}
               style={{
-                padding: '10px 20px',
+                padding: '8px 15px',
                 background: 'var(--surface-color)',
                 color: 'var(--text-color)',
                 border: '1px solid',
@@ -205,7 +205,7 @@ const Videoplayer = ({ tmdbid, setid, selectedMedia, onBack }) => {
                     <div style={{ display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '20px' }}>
                         {showData.seasons.filter(s => s.season_number > 0).map(s => (
                         <button key={s.id} onClick={() => { setSeasonCount(s.season_number); setEpisodeCount(1); }}
-                            style={{ padding: '12px 24px', background: 'var(--surface-color)', color: 'var(--text-color)', border: '1px solid', borderColor: seasonCount === s.season_number ? 'var(--text-muted)' : 'var(--border-color)', borderRadius: '8px', fontWeight: '800', cursor: 'pointer', transition: '0.3s' }}>
+                            style={{ padding: '9px 16px', background: 'var(--surface-color)', color: 'var(--text-color)', border: '1px solid', borderColor: seasonCount === s.season_number ? 'var(--text-muted)' : 'var(--border-color)', borderRadius: '8px', fontWeight: '800', cursor: 'pointer', transition: '0.3s' }}>
                             SEASON {s.season_number}
                         </button>
                         ))}
