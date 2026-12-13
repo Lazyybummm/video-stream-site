@@ -1,0 +1,117 @@
+.browse-parallax-section {
+  margin: 0 -4vw 72px;
+  padding: 44px 0 16px;
+  background: radial-gradient(ellipse at 50% 45%, rgba(58, 70, 82, .18), transparent 64%);
+}
+
+.parallax-scroll-container {
+  position: relative;
+  width: 100%;
+  height: min(40rem, 76vh);
+  min-height: 420px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(174, 180, 188, .4) transparent;
+  mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+}
+
+.parallax-scroll-grid {
+  display: grid;
+  align-items: start;
+  gap: clamp(14px, 2vw, 26px);
+  width: min(1240px, 92%);
+  margin: 0 auto;
+  padding: 42px 0 92px;
+}
+
+.parallax-scroll-grid.columns-1 { grid-template-columns: minmax(0, 1fr); width: min(430px, 86%); }
+.parallax-scroll-grid.columns-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.parallax-scroll-grid.columns-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.parallax-scroll-column {
+  display: grid;
+  gap: clamp(14px, 2vw, 26px);
+  will-change: transform;
+}
+
+.parallax-scroll-item { min-width: 0; }
+.parallax-scroll-item figure { position: relative; margin: 0; }
+
+.parallax-scroll-item button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(230px, 28vw, 350px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(214, 217, 222, .12);
+  border-radius: 13px;
+  background: var(--surface-color);
+  color: var(--text-color);
+  cursor: pointer;
+  text-align: left;
+}
+
+.parallax-scroll-item figure img,
+.parallax-scroll-item button img {
+  display: block;
+  width: 100%;
+  height: clamp(230px, 28vw, 350px);
+  object-fit: cover;
+  object-position: center 25%;
+  border-radius: 13px;
+  background: var(--surface-color);
+  transition: transform .55s cubic-bezier(.2, 0, 0, 1), filter .3s ease;
+}
+
+.parallax-scroll-item button img { position: absolute; inset: 0; }
+.parallax-scroll-item button::after,
+.parallax-scroll-item figure::after {
+  position: absolute;
+  inset: 35% 0 0;
+  border-radius: 0 0 13px 13px;
+  background: linear-gradient(180deg, transparent, rgba(7, 11, 16, .88));
+  content: '';
+  pointer-events: none;
+}
+
+.parallax-scroll-item button:hover img,
+.parallax-scroll-item button:focus-visible img { transform: scale(1.045); }
+.parallax-scroll-item button:hover img { filter: saturate(1.08); }
+
+.parallax-scroll-caption {
+  position: absolute;
+  z-index: 2;
+  right: 15px;
+  bottom: 15px;
+  left: 15px;
+  overflow: hidden;
+  color: #F1F3F6;
+  font-size: clamp(13px, 1.2vw, 16px);
+  font-weight: 500;
+  letter-spacing: -.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.parallax-scroll-item figure .parallax-scroll-caption { bottom: 14px; }
+
+.parallax-scroll-container::-webkit-scrollbar { width: 6px; }
+.parallax-scroll-container::-webkit-scrollbar-thumb { border-radius: 10px; background: rgba(174, 180, 188, .32); }
+.parallax-scroll-container::-webkit-scrollbar-track { background: transparent; }
+
+@media (max-width: 639px) {
+  .parallax-scroll-container { height: 68vh; min-height: 390px; }
+  .parallax-scroll-grid { padding-top: 26px; padding-bottom: 64px; }
+  .parallax-scroll-item button,
+  .parallax-scroll-item figure img,
+  .parallax-scroll-item button img { height: 330px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax-scroll-column { transform: none !important; will-change: auto; }
+  .parallax-scroll-item img { transition: none; }
+}

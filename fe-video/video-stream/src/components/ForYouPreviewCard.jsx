@@ -142,7 +142,7 @@ const YouTubePreviewPlayer = ({ videoId, onEnded, onError }) => {
   );
 };
 
-const ForYouPreviewCard = ({ item, mediaType, onClick }) => {
+const ForYouPreviewCard = ({ item, mediaType, onClick, variant = 'poster', category }) => {
   const cardRef = useRef(null);
   const hoverTimerRef = useRef(null);
   const requestVersionRef = useRef(0);
@@ -154,8 +154,9 @@ const ForYouPreviewCard = ({ item, mediaType, onClick }) => {
   const [playerError, setPlayerError] = useState(false);
 
   const title = item.title || item.name || 'Untitled';
-  const posterUrl = item.poster_path
-    ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
+  const posterPath = variant === 'carousel' ? item.backdrop_path || item.poster_path : item.poster_path;
+  const posterUrl = posterPath
+    ? `https://image.tmdb.org/t/p/${variant === 'carousel' ? 'w780' : 'w500'}${posterPath}`
     : 'https://via.placeholder.com/500x750?text=No+Poster';
   const selectedVideoId = videoMode === 'review' ? preview?.review?.videoId : preview?.trailerId;
 
@@ -241,7 +242,7 @@ const ForYouPreviewCard = ({ item, mediaType, onClick }) => {
   return (
     <article
       ref={cardRef}
-      className={`media-card fy-preview-card${isPreviewOpen ? ' fy-preview-card-open' : ''}`}
+      className={`media-card fy-preview-card${variant === 'carousel' ? ' fy-preview-card-carousel' : ''}${isPreviewOpen ? ' fy-preview-card-open' : ''}`}
       role="button"
       tabIndex={0}
       onClick={onClick}
@@ -252,9 +253,11 @@ const ForYouPreviewCard = ({ item, mediaType, onClick }) => {
     >
       <div className="poster-container">
         <img src={posterUrl} alt={title} loading="lazy" />
-        <div className="poster-overlay"><span className="play-btn" aria-hidden="true">▶</span></div>
+        <div className="poster-overlay">
+          {variant === 'carousel' ? <><p className="apple-media-card-category">{category} · {mediaType === 'movie' ? 'Movie' : mediaType === 'anime' ? 'Anime' : 'Series'}</p><h4 className="apple-media-card-title">{title}</h4></> : <span className="play-btn" aria-hidden="true">▶</span>}
+        </div>
       </div>
-      <div className="meta"><p className="title">{title}</p></div>
+      {variant !== 'carousel' && <div className="meta"><p className="title">{title}</p></div>}
       {isPreviewOpen && createPortal(
           <div className="fy-preview-scrim">
             <section className="fy-preview-layer" onMouseEnter={() => { hasEnteredPreviewRef.current = true; }} onMouseLeave={handlePreviewLeave} onClick={(event) => event.stopPropagation()} aria-label={`${title} preview`}>

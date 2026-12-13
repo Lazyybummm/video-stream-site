@@ -1,51 +1,78 @@
 // FILE: src/components/Landing.jsx
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useEffect, useMemo, useState, useContext } from 'react';
 import api from '../api/axiosInstance';
 import '../index.css';
 import { AuthContext } from '../context/AuthContext';
 import HeroSlider from './HeroSlider';
+import ParallaxScroll from './ParallaxScroll';
 
 const Landing = ({ setactive, setid, selectedMedia, setSelectedMedia, setresults }) => {
   const { user } = useContext(AuthContext); 
   
-  const [data, setData] = useState({ trending: [], topRated: [], loading: true });
+  const [data, setData] = useState({ trending: [], topRated: [], popular: [], genreShelves: [], loading: true });
   const [searchInput, setSearchInput] = useState("");
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
+    let cancelled = false;
+    const genres = selectedMedia === 'tv'
+      ? [
+          { id: 10759, name: 'Action & Adventure' },
+          { id: 10765, name: 'Sci-Fi & Fantasy' },
+          { id: 9648, name: 'Mystery & Suspense' },
+          { id: 35, name: 'Feel-Good Comedy' },
+        ]
+      : [
+          { id: 28, name: 'Action & Adventure' },
+          { id: 878, name: 'Sci-Fi Worlds' },
+          { id: 9648, name: 'Mystery & Suspense' },
+          { id: 35, name: 'Feel-Good Comedy' },
+        ];
+
     const fetchMedia = async () => {
-      setData(prev => ({ ...prev, loading: true }));
+      setData({ trending: [], topRated: [], popular: [], genreShelves: [], loading: true });
       try {
         const response = await api.get(`/landing`);
         const rawData = response.data;
-        
-        // Use the structured object keys from the updated backend
-        if (selectedMedia === 'tv') {
-          setData({ 
-            trending: rawData.trendingTv || [], 
-            topRated: rawData.topRatedTv || [], 
-            loading: false 
-          });
-        } else {
-          setData({ 
-            trending: rawData.trendingMovie || [], 
-            topRated: rawData.topRatedMovie || [], 
-            loading: false 
-          });
+        if (cancelled) return;
+        const isTv = selectedMedia === 'tv';
+        setData({
+          trending: isTv ? rawData.trendingTv || [] : rawData.trendingMovie || [],
+          topRated: isTv ? rawData.topRatedTv || [] : rawData.topRatedMovie || [],
+          popular: isTv ? rawData.popularTv || [] : rawData.popularMovie || [],
+          genreShelves: [],
+          loading: false,
+        });
+
+        const requests = [
+          ...genres.map(async (genre) => {
+            const { data: result } = await api.get('/discover', { params: { mediaType: selectedMedia, genreId: genre.id, page: 1 } });
+            return { ...genre, mediaType: selectedMedia, items: result.results || [] };
+          }),
+          api.get('/discover', { params: { mediaType: 'anime', page: 1 } })
+            .then(({ data: result }) => ({ id: 'anime', name: 'Anime Spotlight', mediaType: 'anime', items: result.results || [] })),
+        ];
+        const results = await Promise.allSettled(requests);
+        if (!cancelled) {
+          setData((current) => ({
+            ...current,
+            genreShelves: results.filter((result) => result.status === 'fulfilled' && result.value.items.length > 0).map((result) => result.value),
+          }));
         }
       } catch (err) {
         console.error("Fetch error:", err);
-        setData(prev => ({ ...prev, loading: false }));
+        if (!cancelled) setData((prev) => ({ ...prev, loading: false }));
       }
     };
     fetchMedia();
+    return () => { cancelled = true; };
   }, [selectedMedia]);
 
-  const addToWatchlist = async (m) => {
+  const addToWatchlist = async (m, mediaType = selectedMedia) => {
     try {
       await api.post("/watchlist", { 
           mediaId: m.id, 
-          mediaType: selectedMedia, 
+          mediaType: mediaType === 'anime' ? 'tv' : mediaType, 
           status: 'PLAN_TO_WATCH' 
       });
       setToast(`Added to My List`);
@@ -75,10 +102,33 @@ const Landing = ({ setactive, setid, selectedMedia, setSelectedMedia, setresults
     }
   };
 
-  const handleMediaClick = (id) => {
+  const handleMediaClick = (id, mediaType = selectedMedia) => {
+    setSelectedMedia(mediaType === 'anime' ? 'tv' : mediaType);
     setid(id);
     setactive("player");
   };
+
+  const parallaxItems = useMemo(() => {
+    const unique = new Map();
+    const catalogItems = [
+      ...data.trending.map((item) => ({ ...item, mediaType: selectedMedia })),
+      ...data.genreShelves.filter((shelf) => shelf.mediaType === 'anime').flatMap((shelf) => shelf.items.map((item) => ({ ...item, mediaType: 'anime' }))),
+      ...data.popular.map((item) => ({ ...item, mediaType: selectedMedia })),
+      ...data.topRated.map((item) => ({ ...item, mediaType: selectedMedia })),
+      ...data.genreShelves.flatMap((shelf) => shelf.items.map((item) => ({ ...item, mediaType: shelf.mediaType }))),
+    ];
+    catalogItems.forEach((item) => {
+      const thumbnailPath = item.backdrop_path || item.poster_path;
+      if (!thumbnailPath || unique.has(`${item.mediaType}-${item.id}`)) return;
+      unique.set(`${item.mediaType}-${item.id}`, {
+        id: item.id,
+        title: item.title || item.name,
+        mediaType: item.mediaType,
+        src: `https://image.tmdb.org/t/p/w780${thumbnailPath}`,
+      });
+    });
+    return [...unique.values()].slice(0, 30);
+  }, [data.genreShelves, data.popular, data.topRated, data.trending, selectedMedia]);
 
   return (
     <div className="landing-root">
@@ -168,6 +218,38 @@ const Landing = ({ setactive, setid, selectedMedia, setSelectedMedia, setresults
             </section>
 
             <section className="shelf">
+              <h2 className="shelf-title">Popular with viewers</h2>
+              <div className="horizontal-scroll">
+                {data.popular.map((item) => (
+                  <MediaCard key={item.id} item={item} onClick={() => handleMediaClick(item.id)} onAdd={() => addToWatchlist(item)} />
+                ))}
+              </div>
+            </section>
+
+            {data.genreShelves.map((shelf) => (
+              <section className="shelf" key={`${shelf.mediaType}-${shelf.id}`}>
+                <h2 className="shelf-title">{shelf.name}</h2>
+                <div className="horizontal-scroll">
+                  {shelf.items.map((item) => (
+                    <MediaCard
+                      key={`${shelf.mediaType}-${item.id}`}
+                      item={item}
+                      onClick={() => handleMediaClick(item.id, shelf.mediaType)}
+                      onAdd={() => addToWatchlist(item, shelf.mediaType)}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+
+            {parallaxItems.length > 0 && (
+              <section className="browse-parallax-section">
+                <h2 className="shelf-title">Explore the collection</h2>
+                <ParallaxScroll images={parallaxItems} onSelect={(item) => handleMediaClick(item.id, item.mediaType)} />
+              </section>
+            )}
+
+            <section className="shelf">
               <h2 className="shelf-title">Top Rated</h2>
               <div className="horizontal-scroll">
                 {data.topRated.map(item => (
@@ -190,7 +272,7 @@ const Landing = ({ setactive, setid, selectedMedia, setSelectedMedia, setresults
 const MediaCard = ({ item, onClick, onAdd }) => (
   <div className="media-card" onClick={onClick}>
     <div className="poster-container">
-      <img src={`https://image.tmdb.org/t/p/w500${item.poster_path}`} alt="" />
+      <img src={item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : 'https://via.placeholder.com/500x750?text=No+Poster'} alt={item.title || item.name || 'Movie or series poster'} loading="lazy" />
       <div className="poster-overlay">
         <div className="play-btn">▶</div>
         <button 

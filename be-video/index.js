@@ -216,12 +216,13 @@ app.get("/discover", async (req, res) => {
     try {
         const { mediaType = "movie", genreId } = req.query;
         const requestedPage = Number.parseInt(req.query.page || "1", 10);
-        if (!["movie", "tv", "anime"].includes(mediaType) || !genreId || !Number.isInteger(requestedPage) || requestedPage < 1 || requestedPage > 500) {
+        if (!["movie", "tv", "anime"].includes(mediaType) || (!genreId && mediaType !== "anime") || !Number.isInteger(requestedPage) || requestedPage < 1 || requestedPage > 500) {
             return res.status(400).json({ message: "A valid media type and genre are required" });
         }
         const isAnime = mediaType === "anime";
         const endpoint = isAnime ? "tv" : mediaType;
-        const params = { with_genres: isAnime ? `16,${genreId}` : genreId, sort_by: "popularity.desc", page: requestedPage };
+        const animeGenres = genreId && genreId !== "16" ? `16,${genreId}` : "16";
+        const params = { with_genres: isAnime ? animeGenres : genreId, sort_by: "popularity.desc", page: requestedPage };
         if (isAnime) { params.with_origin_country = "JP"; params.with_original_language = "ja"; }
         const response = await axios.get(`https://api.themoviedb.org/3/discover/${endpoint}`, {
             httpsAgent: tmdbAgent, timeout: 10000,

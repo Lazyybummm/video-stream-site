@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useContext } from 'react';
 import api from '../api/axiosInstance';
 import { AuthContext } from '../context/AuthContext';
-import ForYouPreviewCard from './ForYouPreviewCard';
+import AppleMediaCarousel from './AppleMediaCarousel';
 
 const STATUS_TABS = [
   ['ONGOING', 'Continue watching'],
@@ -159,9 +159,7 @@ const InfiniteGenreShelf = ({ genre, mediaType, excludedIds, onSelect, preview =
   return (
     <section className="shelf" style={{ marginBottom: 42 }}>
       <h3 className="shelf-title">Because you like {genre.name}</h3>
-      <div className="watchlist-grid" style={{ marginBottom: 18 }}>
-        {visibleItems.map((item) => <ForYouPreviewCard key={item.id} item={item} mediaType={mediaType} onClick={() => onSelect(item)} />)}
-      </div>
+      <AppleMediaCarousel items={visibleItems} mediaType={mediaType} category={genre.name} onSelect={onSelect} />
       <div ref={sentinelRef} style={{ minHeight: 1 }} />
       {loading && <p style={{ color: 'var(--text-muted)', textAlign: 'center' }}>Loading more {genre.name}…</p>}
       {error && <button onClick={() => loadPage(page + 1 || 1)} style={tabStyle(false)}>Retry loading {genre.name}</button>}
